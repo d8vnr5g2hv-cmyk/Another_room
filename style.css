@@ -128,3 +128,37 @@ hr.d{border:none;border-top:1px solid #C9C8CD;margin:14px 0}
 #ev .txt{padding:14px 16px 6px;font-size:16px;line-height:1.7;min-height:64px}
 #ev .who{padding:12px 16px 0;font-size:13px;color:var(--sub)}
 #ev .nx{display:block;margin:6px 16px 14px auto;font-size:13px;color:var(--sub)}
+/* ADV (prologue) */
+#adv{position:fixed;inset:0;z-index:95;background:#15171f;display:none;flex-direction:column;user-select:none;-webkit-user-select:none}
+#adv.on{display:flex}
+#advImg{position:relative;width:100%;flex:1 1 auto;min-height:0;overflow:hidden;background:#15171f}
+#advImg .cg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:auto;transition:opacity .5s}
+#advImg .land{position:absolute;top:0;height:100%}
+#advImg .port{position:absolute;inset:0}
+#advImg .dark{position:absolute;inset:0;background:rgba(10,12,24,.55);pointer-events:none}
+#advImg canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#advBox{flex:none;min-height:210px;background:var(--card);border-top:1.5px solid var(--line);padding:14px 18px calc(env(safe-area-inset-bottom) + 16px);position:relative}
+#advSe{font-size:11px;color:var(--sub);min-height:14px;margin-bottom:4px}
+#advName{font-size:13px;color:var(--sub);min-height:16px;margin-bottom:6px}
+#advName.mia{color:#B5658A}
+#advTxt{font-size:16px;line-height:1.85;color:var(--ink2);min-height:88px;white-space:pre-wrap}
+#advTxt.inner{color:#9A5B78}
+#advTxt.center{text-align:center;padding-top:20px;color:var(--sub)}
+#advTxt .memo{display:block;background:#FFFDF6;border:1.5px dashed #B9B2A5;padding:10px 12px;line-height:1.7;color:#4a4540}
+#advNext{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:12px;color:var(--sub);animation:blink 1s steps(2) infinite}
+#advOpts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+#advOpts button{background:#fff;border:1.5px solid var(--line);box-shadow:3px 3px 0 var(--shadow);padding:11px;font-size:15px;text-align:center}
+#advOpts button.done{opacity:.45}
+#advOpts input{border:1.5px solid var(--line);background:#fff;padding:10px;width:100%;font-size:16px}
+#advTop{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;display:flex;gap:6px;z-index:5}
+#advTop button{background:rgba(252,252,252,.85);border:1px solid #ccc;font-size:12px;padding:5px 9px}
+#advCard{position:absolute;inset:0;z-index:6;background:#15171f;color:#E3EAF4;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:20px;letter-spacing:2px;text-align:center}
+#advCard.on{display:flex}
+#advCard small{display:block;font-size:12px;color:#8a90a8;margin-top:14px;letter-spacing:1px}
+#advLog{position:absolute;inset:0;z-index:7;background:rgba(21,23,31,.96);color:#E3EAF4;overflow:auto;padding:calc(env(safe-area-inset-top) + 50px) 18px 30px;display:none;font-size:14px;line-height:1.8}
+#advLog.on{display:block}
+#advLog p{margin-bottom:8px}#advLog b{font-weight:normal;color:#E5A1C1}
+.lovebar{display:flex;align-items:center;gap:6px}
+.lovebar i{font-style:normal;color:#E58FB6;letter-spacing:1px}
+.lovebar span{display:inline-block;width:70px;height:6px;background:#d9d8dd;position:relative}
+.lovebar span b{position:absolute;left:0;top:0;bottom:0;background:#E58FB6}

@@ -46,6 +46,7 @@ function setPlace(p){db.set('place',{p,at:Date.now()});renderAll()}
 function plan(){
   const h=now().getHours(), o=curOutfit();
   const day=(o==='pj'||o==='apron')?'dress':o; const nightO=owned().outfits.includes('pj')?'pj':day;
+  const sa=db.get('sleepAt',0);if(Date.now()-sa<9*3600000&&(h>=20||h<10)) return {st:'すやすや寝てる',pose:'mia_a_sleep_lie',x:118,y:262,anim:null,outfit:'pj',line:'……すう……すう……（おやすみって言ったら、すぐ寝た）'};
   if(h>=2&&h<7) return {st:'すやすや寝てる',pose:'mia_a_sleep_lie',x:118,y:262,anim:null,outfit:'pj',line:'……すう……すう……（よく寝てる）'};
   if(h<9) return {st:'ねむい…',pose:day==='dress'?'mia_sleepy':OUTFITS[day].img,x:330,y:332,anim:null,outfit:day,line:'おはよ……まだねむい。……いってらっしゃい。きをつけてね'};
   if(h<12) return {st:'ごろごろ中',pose:day==='dress'?'mia_sit_knees':OUTFITS[day].img,x:300,y:338,anim:null,outfit:day,line:'しごと、がんばってる？　みあはラグの上でごろごろしてる'};
@@ -135,7 +136,7 @@ function ctx(){const d=now();const today=ymd(d),tmr=ymd(new Date(d.getTime()+864
   const pl={room:'部屋',bath:'お風呂（先に入ってる）',kitchen:'キッチン',wash:'洗面所（髪をかわかしてる）',desk:'机でようへいのとなり'}[place()];
   const td=db.get('todos',[]).filter(x=>!x.done&&(x.date===today||x.date===tmr)).map(x=>(x.date===today?'今日':'明日')+'：'+x.text).join('、');
   const dy=db.get('diary',[]).slice(-1)[0];const sv=db.get('savings',[]).reduce((a,b)=>a+b.amount,0);
-  return {now:`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）${d.getHours()}:${pad(d.getMinutes())}`,place:pl,stage:db.get('stage',1),
+  return {now:`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）${d.getHours()}:${pad(d.getMinutes())}`,place:pl,stage:`${stage()}（${STAGE_N[stage()]}）`,
     weather:wx?`${wx.n} ${wx.hi}℃`:'',savings:yen(sv),todos:td,diary:dy?`${dy.date}（気分：${dy.mood}）${dy.text.slice(0,200)}`:''}}
 async function remember(){if(!api.on())return;db.set('sinceMem',0);try{await api.call('remember',{messages:db.get('chat',[]).slice(-30)})}catch(e){}}
 function miaReply(t){
@@ -186,7 +187,7 @@ function openBank(){const b=bank();
     <button class="btn" onclick="bankAct('save')">貯金口座に移した</button><button class="btn l" onclick="bankAct('income')">給料・入金を記録</button></div></div>`)}
 function setBase(){const v=+document.getElementById('bkBase').value;if(!v&&v!==0)return;db.set('bankBase',{amount:v,date:ymd(now())});openBank()}
 function bankAct(k){const v=+document.getElementById('bkAmt').value;if(!v)return;
-  if(k==='save'){const s=db.get('savings',[]);s.push({date:ymd(now()),amount:v});db.set('savings',s);toast('みあ「……ありがと。だいじにする」')}
+  if(k==='save'){const s=db.get('savings',[]);s.push({date:ymd(now()),amount:v});db.set('savings',s);addLove(1,'save');toast('みあ「……ありがと。だいじにする」')}
   else{const s=db.get('income',[]);s.push({date:ymd(now()),amount:v});db.set('income',s);toast('入金を記録したよ')}
   openBank();renderHome()}
 function openShop(){const b=bank(),ow=owned();
@@ -214,7 +215,7 @@ function openDiary(){const L=db.get('diary',[]);openSheet('日記',`<div class="
   <textarea id="dyText" placeholder="今日やったこと、思ったこと"></textarea><button class="btn" onclick="saveDiary()">書く</button></div></div>
   <div class="card"><ul class="list">${L.slice().reverse().map(d=>`<li><div class="g">${d.date}　気分：${esc(d.mood)}<small style="white-space:pre-wrap;color:var(--ink2)">${esc(d.text)}</small></div></li>`).join('')||'<li class="sub">まだないよ</li>'}</ul></div>`)}
 function saveDiary(){const t=document.getElementById('dyText').value.trim();if(!t)return;const L=db.get('diary',[]);
-  L.push({date:document.getElementById('dyDate').value,mood:document.getElementById('dyMood').value,text:t});db.set('diary',L);
+  L.push({date:document.getElementById('dyDate').value,mood:document.getElementById('dyMood').value,text:t});db.set('diary',L);addLove(1,'diary');
   const gf=db.get('girlNames',[]).filter(n=>n&&t.includes(n));const jw=/女友達|女の子|合コン|デート/.test(t);
   if(gf.length||jw){const who=gf.length?gf.map(n=>n+'さん').join('と'):'女の子';const line=`……${who}と、たのしかった？　……ふーん。みあのとこ、ちゃんと帰ってきてね`;
     db.set('jealous',Date.now());db.set('jealousLine',line);toast('みあ「'+line+'」');renderHome()}else toast('みあ「……よんだ。おつかれさま」');openDiary()}
@@ -348,7 +349,7 @@ function recipeForm(){openSheet('レシピを書く',`<div class="card"><div cla
 async function saveRecipe(){const n=document.getElementById('rcN').value.trim();if(!n)return;const f=document.getElementById('rcP').files[0];
   const R=db.get('recipes',[]);R.unshift({id:uid(),n,i:document.getElementById('rcI').value,s:document.getElementById('rcS').value,m:document.getElementById('rcM').value,img:f?await shrink(f,600):null,made:[ymd(now())]});db.set('recipes',R);
   closeSheet();renderKitchen();toast(`みあ「${n}……おいしそう。ようへい、料理うまくなってる」`)}
-function made(id){const R=db.get('recipes',[]);const r=R.find(x=>x.id===id);r.made.push(ymd(now()));db.set('recipes',R);const was=place()==='kitchen';if(was)setPlace('room');else renderKitchen();toast(`みあ「${r.n}、${r.made.length}回目だね。……えらい」${was?'（部屋にもどった）':''}`)}
+function made(id){addLove(1,'cook');const R=db.get('recipes',[]);const r=R.find(x=>x.id===id);r.made.push(ymd(now()));db.set('recipes',R);const was=place()==='kitchen';if(was)setPlace('room');else renderKitchen();toast(`みあ「${r.n}、${r.made.length}回目だね。……えらい」${was?'（部屋にもどった）':''}`)}
 function showRecipe(id){const r=db.get('recipes',[]).find(x=>x.id===id);openSheet(r.n,`<div class="card">${r.img?`<img src="${r.img}" style="width:100%;image-rendering:auto;margin-bottom:10px">`:''}
   <div class="sub">材料</div><div style="white-space:pre-wrap;margin:4px 0 12px">${esc(r.i)}</div><div class="sub">作り方</div><div style="white-space:pre-wrap;margin:4px 0 12px">${esc(r.s)}</div>${r.m?`<div class="sub">メモ：${esc(r.m)}</div>`:''}</div>`)}
 
@@ -359,6 +360,8 @@ function openProfile(){openSheet('みあ',`<div class="card" style="text-align:c
 function openMenu(){openSheet('メニュー',`<div class="card"><ul class="list">${[['home','🏠 ホーム'],['town','🛍️ 街'],['desk','📖 机'],['bath','🛁 お風呂'],['kitchen','🍳 キッチン']].map(([v,n])=>`<li onclick="closeSheet();go('${v}')"><div class="g">${n}</div></li>`).join('')}</ul></div>`)}
 function openSettings(){const dh=db.get('debugHour',null);openSheet('設定',`<div class="card"><div style="font-size:16px;margin-bottom:8px">時間を変える（確認用）</div>
   <select id="dbgH" onchange="setHour(this.value)" style="width:100%;padding:9px;border:1.5px solid var(--line)"><option value="">いまの時間</option>${Array.from({length:24},(_,h)=>`<option value="${h}" ${dh===h?'selected':''}>${h}時</option>`).join('')}</select></div>
+  <div class="card"><div style="font-size:16px;margin-bottom:8px">プロローグ</div><button class="btn l" onclick="closeSheet();openMemories()">思い出を見る</button> <button class="btn l" onclick="db.set('showLove',!db.get('showLove',true));renderLove();toast(db.get('showLove',true)?'親密度を表示します':'親密度をかくします')">親密度の表示を切りかえ</button>
+   ${db.get('proDone',false)?'':`<button class="btn l" style="margin-top:6px" onclick="closeSheet();ADV.day=9;advFinish()">プロローグをとばす</button>`}</div>
   <div class="card"><div style="font-size:16px;margin-bottom:8px">みあが妬く名前</div><div class="form"><input id="gfIn" value="${esc(db.get('girlNames',[]).join('、'))}" placeholder="読点で区切る（端末にだけ保存）"><button class="btn" onclick="db.set('girlNames',document.getElementById('gfIn').value.split(/[、,，\s]+/).filter(Boolean));toast('おぼえたよ')">保存</button></div></div>
   <div class="card"><div style="font-size:16px;margin-bottom:8px">みあとつなぐ（GAS）</div><div class="form">
    <input id="gUrl" value="${esc(db.get('gasUrl',''))}" placeholder="GASのウェブアプリURL"><input id="gTok" type="password" value="${esc(db.get('gasToken',''))}" placeholder="合言葉">
@@ -374,7 +377,7 @@ async function exportData(){const o={};Object.keys(localStorage).filter(k=>k.sta
 /* ---------- nav ---------- */
 function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-function renderAll(){renderHome();renderTown();renderDesk();renderBath();renderKitchen()}
+function renderAll(){renderTabs();renderLove();renderGreet();renderHome();renderTown();renderDesk();renderBath();renderKitchen()}
 /* ---------- dog (画像が入ったら自動で出る) ---------- */
 const HAS_DOG=!!IMG.dog_walk0;let dogT=null;
 function drawDog(st,p){clearInterval(dogT);if(!HAS_DOG||!db.get('dog',null))return;const dog=db.get('dog');const h=now().getHours();
@@ -397,7 +400,7 @@ function chatLog(t){const l=db.get('chat',[]);l.push({r:'mia',t});db.set('chat',
 function dayKey(){const d=now();if(d.getHours()<4)d.setDate(d.getDate()-1);return ymd(d)}
 function checkEvents(){const last=db.get('lastSeen',0);const gap=last?Date.now()-last:0;db.set('lastSeen',Date.now());
   const h=now().getHours();const dk=dayKey();
-  if(gap>=2*864e5){const days=Math.floor(gap/864e5);db.set('okaeri',dk);
+  if(gap>=2*864e5){const days=Math.floor(gap/864e5);db.set('okaeri',dk);addLove(-5);
     evQ=[['mia_a_sulk_lie',`……${days}日も来なかった。……どこいってたの`],['mia_sulk','みあ、ずっとここでまってたんだけど。……ほかの子のとこ、いってた？'],['mia_a_happy_heart','……でも、来てくれたからいい。ゆるす。……つぎはもっとはやく来て']];
     chatLog(`……${days}日ぶり。さみしかった`);evNext();return}
   if((h>=18||h<2)&&db.get('okaeri','')!==dk){db.set('okaeri',dk);
@@ -407,10 +410,145 @@ function checkEvents(){const last=db.get('lastSeen',0);const gap=last?Date.now()
     chatLog('おかえり。……今日もおつかれさま');evNext()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('splash').classList.contains('out')){renderAll();checkEvents()}});
 
+/* ---------- 親密度 ---------- */
+const STAGE_N=['','他人','同居人','半片思い','好き','両思い'];
+function love(){return db.get('love',0)}
+function stage(){const s=db.get('stage',1),l=love();if(s>=3){if(l>=340)return 5;if(l>=220)return 4}return s}
+function addLove(n,key){if(key){const k='lv_'+key+'_'+dayKey();if(db.get(k,0))return 0;db.set(k,1)}
+  const before=stage();db.set('love',Math.max(0,love()+n));const after=stage();
+  if(after>before){db.set('stage',after);setTimeout(()=>toast(after===4?'みあの様子が、すこし変わった':'みあとの距離が、またすこし近づいた'),900)}
+  renderLove();return n}
+function renderLove(){const r=document.getElementById('loveRow');if(!r)return;const show=db.get('showLove',true)&&db.get('proDone',false);r.style.display=show?'':'none';if(!show)return;
+  const s=stage(),l=love();const lo=[0,0,30,60,220,340][s],hi=[0,30,60,220,340,340][s];const pc=s>=5?100:Math.min(100,Math.max(0,(l-lo)/(hi-lo)*100));
+  document.getElementById('loveBar').innerHTML=`<i>${'♥'.repeat(s)}${'♡'.repeat(5-s)}</i><span><b style="width:${pc}%"></b></span><small class="sub">${STAGE_N[s]}</small>`}
+
+/* ---------- あいさつ ---------- */
+function greetDone(k){return db.get('g_'+k+'_'+dayKey(),0)}
+function renderGreet(){const h=now().getHours();
+  const set=(id,k,ok)=>{const b=document.getElementById(id);if(!b)return;b.style.display=ok&&!greetDone(k)?'':'none'};
+  set('gOut','out',h>=4&&h<15);set('gHome','home',h>=15||h<4);set('gNight','night',h>=20||h<5)}
+function greet(k){if(greetDone(k))return;db.set('g_'+k+'_'+dayKey(),Date.now());const s=stage();
+  if(k==='out'){addLove(2,'out');const w=wx?(/雨|雪|雷/.test(wx.n)?'かさ、もった？　……きょう、'+wx.n+'だって':'きょうは'+wx.n+'。'):'';
+    miaSay(s>=3?`……いってらっしゃい。${w}……きをつけてね`:'……いってらっしゃい。……きをつけて、ください')}
+  if(k==='home'){let n=addLove(3,'home');if(greetDone('out'))n+=addLove(2,'both');db.set('okaeri',dayKey());
+    const td=db.get('todos',[]).filter(t=>!t.done&&t.date===ymd(new Date(now().getTime()+864e5)));
+    evQ=[['mia_smile',s>=3?'……おかえり、ようへい。きょうも、ちゃんと帰ってきた':'……おかえり、なさい'],['mia_stand',td.length?`あしたは「${td[0].text}」。……わすれないでね`:(s>=4?'……まってた。ちょっとだけじゃ、ないかも':'……おつかれさま。ごはん、なににする？')]];
+    chatLog('おかえり。……おつかれさま');evNext()}
+  if(k==='night'){addLove(1,'night');db.set('sleepAt',Date.now());miaSay(s>=4?'……おやすみ。ゆめで、あえたらいいね':'……おやすみ。……みあも、ねる');renderHome()}
+  renderGreet()}
+function miaSay(t){const st=document.getElementById('roomStage');const m=st&&st.querySelector('img.spr');if(m)bubble(m,t.length>18?t.slice(0,18)+'…':t);toast('みあ「'+t+'」');chatLog(t)}
+
+/* ---------- タブの解放 ---------- */
+const TABMAP={キッチン:'kitchen',お風呂:'bath',机:'desk',街:'town'};
+function renderTabs(){const done=db.get('proDone',false);const ok=['home',...db.get('tabs',[]).map(x=>TABMAP[x])];
+  document.querySelectorAll('#tabs button').forEach(b=>b.style.display=done||ok.includes(b.dataset.v)?'':'none')}
+
+/* ---------- プロローグ（紙芝居） ---------- */
+const ADV={day:0,frames:[],vars:{},outfit:'dress',spShow:false,bg:null,wait:null,typing:null,full:'',replay:false,log:[]};
+const SPR={dress:'mia_stand',pj:'mia_pj_0',sweat:'mia_sweat_0',apron:'mia_apron_0'};
+const SPOS={room:[300,338],kitchen:[300,292],wash:[250,300],bath:[267,560]};
+let snowT=null;
+function advStart(day,replay){ADV.replay=!!replay;ADV.day=day;ADV.vars=replay?{}:db.get('proVars',{});ADV.log=[];
+  const sv=!replay&&db.get('proPos',null);const i=sv&&sv.day===day?sv.i:0;
+  ADV.frames=[{ops:STORY[day],i}];ADV.outfit=day===0?'dress':'dress';ADV.bg=null;ADV.spShow=false;
+  // 途中から再開するときは、直前の背景を復元
+  for(let j=i-1;j>=0;j--){const o=STORY[day][j];if(o.t==='bg'||o.t==='cg'||o.t==='black'){advApply(o);break}}
+  document.getElementById('adv').classList.add('on');advStep()}
+function advSave(){if(ADV.replay)return;db.set('proPos',{day:ADV.day,i:Math.max(0,ADV.frames[0].i-1)});db.set('proVars',ADV.vars)}
+function advApply(o){const box=document.getElementById('advImg');
+  if(o.t==='black'){ADV.bg={black:1};box.innerHTML='';snow(0);return}
+  if(o.t==='cg'){ADV.bg={cg:o.v};box.innerHTML=`<img class="cg" src="${IMG[o.v]||''}">`;ADV.spShow=false;snow(/op0[1-6]/.test(o.v)?1:0,1);return}
+  if(o.t==='bg'){ADV.bg=o;ADV.spShow=false;snow(0);advDraw()}}
+function advDraw(){const o=ADV.bg;if(!o||o.cg||o.black)return;const box=document.getElementById('advImg');
+  const land=o.land;const W=534,H=land?361:800;
+  box.innerHTML=`<div class="${land?'land':'port'} stage" id="advStage"></div>${o.dark?'<div class="dark"></div>':''}`;
+  const st=document.getElementById('advStage');setStage(st,W,H,o.v);
+  const key=o.v.replace(/^bg_|_(day|night)$/g,'');
+  if(land){const bh=box.clientHeight,bw=box.clientWidth,sw=bh*534/361;const fx=(SPOS[key]||[267])[0]/534*sw;
+    st.style.width=sw+'px';st.style.left=Math.round(Math.min(0,Math.max(bw-sw,bw/2-fx)))+'px'}
+  if(ADV.spShow&&land&&SPOS[key]){let of=ADV.outfit;if(of==='dress'&&/night/.test(o.v))of=ADV.day<3?'sweat':'pj';if(of==='pj'&&ADV.day<3)of='sweat';
+    stageImg(st,SPR[of],SPOS[key][0],SPOS[key][1],{dim:/night/.test(o.v)})}
+  if(snowT)snow(1,1)}
+function snow(on,keep){const box=document.getElementById('advImg');let c=box.querySelector('canvas');cancelAnimationFrame(snowT);snowT=null;if(!on){if(c)c.remove();return}
+  if(!c){c=document.createElement('canvas');box.appendChild(c)}const ctx=c.getContext('2d');const ps=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:1+Math.random()*2,v:.0008+Math.random()*.0015}));
+  const f=()=>{c.width=c.clientWidth;c.height=c.clientHeight;ctx.fillStyle='rgba(255,255,255,.85)';ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y*20)*.0006;if(p.y>1){p.y=0;p.x=Math.random()}ctx.fillRect(Math.round(p.x*c.width),Math.round(p.y*c.height),p.s*2,p.s*2)});snowT=requestAnimationFrame(f)};f()}
+function advText(name,txt,cls){const n=document.getElementById('advName'),t=document.getElementById('advTxt');
+  n.textContent=name;n.className=name==='みあ'?'mia':'';t.className=cls||'';document.getElementById('advOpts').innerHTML='';document.getElementById('advNext').style.display='';
+  ADV.log.push((name?`<b>${esc(name)}</b>　`:'')+esc(txt));if(ADV.log.length>150)ADV.log.shift();
+  clearInterval(ADV.typing);ADV.full=txt;let k=0;t.textContent='';
+  ADV.typing=setInterval(()=>{k++;t.textContent=txt.slice(0,k);if(k>=txt.length){clearInterval(ADV.typing);ADV.typing=null}},28);
+  const se=document.getElementById('advSe');se.textContent=ADV.se?'（'+ADV.se+'）':'';ADV.se='';ADV.wait='tap'}
+function advTap(){const card=document.getElementById('advCard');
+  if(ADV.wait==='card'){card.classList.remove('on');ADV.wait=null;advStep();return}
+  if(ADV.wait!=='tap')return;
+  if(ADV.typing){clearInterval(ADV.typing);ADV.typing=null;document.getElementById('advTxt').textContent=ADV.full;return}
+  ADV.wait=null;advStep()}
+function advCard(html){const c=document.getElementById('advCard');c.innerHTML=html;c.classList.add('on');ADV.wait='card'}
+function advOpts(list,fn){document.getElementById('advNext').style.display='none';const o=document.getElementById('advOpts');ADV.wait='opt';
+  o.innerHTML='';list.forEach((x,ix)=>{const b=document.createElement('button');b.textContent=x.label||x;if(x.done)b.className='done';b.onclick=e=>{e.stopPropagation();if(x.done)return;o.innerHTML='';ADV.wait=null;fn(ix)};o.appendChild(b)})}
+function advStep(){
+  for(let guard=0;guard<2000;guard++){
+    const fr=ADV.frames[ADV.frames.length-1];
+    if(!fr){return}
+    if(fr.menu){const m=fr.menu;const g=m.groups[m.gi];
+      if(!g){ADV.frames.pop();continue}
+      if(g.items.every((x,ix)=>m.done.has(m.gi+':'+ix))){m.gi++;m.bgSet=false;continue}
+      if(!m.bgSet&&g.bg){advApply(g.bg);ADV.spShow=true;advDraw();m.bgSet=true}
+      document.getElementById('advName').textContent='';document.getElementById('advTxt').className='center';document.getElementById('advTxt').textContent='気になるところをタップ';document.getElementById('advSe').textContent='';
+      advOpts(g.items.map((x,ix)=>({label:x.label.replace('スマホ：',''),done:m.done.has(m.gi+':'+ix)})),ix=>{m.done.add(m.gi+':'+ix);ADV.frames.push({ops:g.items[ix].body,i:0});advStep()});return}
+    if(fr.i>=fr.ops.length){ADV.frames.pop();continue}
+    const o=fr.ops[fr.i++];
+    if(ADV.frames.length===1)advSave();
+    switch(o.t){
+      case 'title':advCard(`<div>${esc(o.x)}</div><small>タップしてはじめる</small>`);return;
+      case 'end':advSave();if(!ADV.replay)db.set('proPos',{day:ADV.day+1,i:0});
+        advCard(`<div>${esc(o.x)}</div><small>${ADV.day<9?'タップしてつぎの日へ':''}</small>`);
+        ADV.frames=[];ADV.wait='card';ADV.after=()=>{if(ADV.day<9&&!ADV.replay){ADV.day++;advStart(ADV.day)}else advFinish()};return;
+      case 'bg':case 'cg':case 'black':advApply(o);continue;
+      case 'snow':snow(o.on,1);continue;
+      case 'spr':ADV.outfit=o.v;ADV.spShow=true;advDraw();continue;
+      case 'se':ADV.se=o.x;continue;
+      case 'pov':advText('','― みあ ―','center');return;
+      case 'n':advText('',o.x);return;
+      case 'i':advText('','（'+o.x+'）','inner');return;
+      case 's':if(o.w==='みあ'&&!ADV.spShow&&ADV.bg&&ADV.bg.v){ADV.spShow=true;advDraw()}advText(o.w,o.x);return;
+      case 'memo':advText('','','');document.getElementById('advTxt').innerHTML=`<span class="memo">${o.x.map(esc).join('<br>')}</span>`;clearInterval(ADV.typing);ADV.typing=null;return;
+      case 'love':if(!ADV.replay){db.set('love',love()+o.n)}continue;
+      case 'stage':if(!ADV.replay)db.set('stage',o.n);continue;
+      case 'toast':toast(o.x);continue;
+      case 'tabs':if(!ADV.replay){db.set('tabs',[...new Set([...db.get('tabs',[]),...o.v])]);renderTabs()}continue;
+      case 'logo':advCard('<div style="font-size:32px">Another room</div><small>ここから、いつもの毎日がはじまる</small>');return;
+      case 'if':if((ADV.vars[o.key]||'').startsWith(o.val))ADV.frames.push({ops:o.body,i:0});continue;
+      case 'choice':{let opts=o.opts;
+        const ask=()=>advOpts(opts,ix=>{const v=opts[ix];
+          if(o.key==='back'&&ix===1){opts=[o.opts[0]];advText('','……本当に？');ADV.wait='opt';setTimeout(ask,600);return}
+          ADV.vars[o.key]=v;advSave();advStep()});
+        if(o.key==='dish'){advText('','なにを作る？','center')}else{document.getElementById('advTxt').textContent=''}ask();return}
+      case 'btn':{let k=0;const next=()=>{if(k>=o.v.length){advStep();return}advOpts([o.v[k]],()=>{k++;next()})};
+        if(o.greet&&!ADV.replay){const g=o.v[0]==='いってきます'?'out':o.v[0]==='ただいま'?'home':null}
+        document.getElementById('advTxt').textContent='';document.getElementById('advName').textContent='';next();return}
+      case 'weight':{document.getElementById('advName').textContent='';document.getElementById('advTxt').textContent='体重を入力して、記録する';
+        const op=document.getElementById('advOpts');document.getElementById('advNext').style.display='none';ADV.wait='opt';
+        op.innerHTML='<input id="advKg" type="number" step="0.1" inputmode="decimal" placeholder="体重（kg）"><button>記録する</button><button>あとで</button>';
+        op.querySelector('input').onclick=e=>e.stopPropagation();
+        const bs=op.querySelectorAll('button');bs[0].onclick=e=>{e.stopPropagation();const kg=+document.getElementById('advKg').value;if(kg&&!ADV.replay){const w=db.get('weight',[]);w.push({date:ymd(now()),kg});db.set('weight',w)}op.innerHTML='';ADV.wait=null;advStep()};
+        bs[1].onclick=e=>{e.stopPropagation();op.innerHTML='';ADV.wait=null;advStep()};return}
+      case 'menu':ADV.frames.push({menu:{groups:o.groups,gi:0,done:new Set()}});continue;
+    }
+  }
+}
+const _advTap=advTap;advTap=function(){if(ADV.wait==='card'&&ADV.after){const f=ADV.after;ADV.after=null;document.getElementById('advCard').classList.remove('on');ADV.wait=null;f();return}_advTap()};
+function advFinish(){document.getElementById('adv').classList.remove('on');snow(0);
+  if(!ADV.replay){db.set('proDone',true);db.set('proPos',null);db.set('stage',Math.max(3,db.get('stage',1)));db.set('love',Math.max(100,love()));db.set('lastSeen',Date.now());db.set('okaeri',dayKey());
+    chatLog('……あしたから、ごはん、みあが考える。……よろしく');}
+  renderTabs();renderAll();renderLove();go('home')}
+function advShowLog(){const l=document.getElementById('advLog');l.innerHTML=ADV.log.map(x=>`<p>${x}</p>`).join('')||'<p>まだないよ</p>';l.classList.add('on');l.scrollTop=l.scrollHeight}
+function openMemories(){openSheet('思い出',`<div class="card"><ul class="list">${STORY.map((d,i)=>`<li onclick="closeSheet();advStart(${i},true)"><div class="g">${esc(d[0].x)}</div></li>`).join('')}</ul></div>`)}
+
 /* ---------- boot / splash ---------- */
 (function(){const st=document.getElementById('spStage');setStage(st,534,361,isNight()?'bg_room_night':'bg_room_day');
   const h=now().getHours();stageImg(st,h>=2&&h<7?'mia_a_sleep_lie':'mia_wave',h>=2&&h<7?118:267,h>=2&&h<7?262:340,{dim:isNight()});if(h>=2&&h<7)stageImg(st,'blanket',151,277,{dim:true});
-  const sp=document.getElementById('splash');sp.onclick=()=>{sp.classList.add('out');setTimeout(()=>{sp.style.display='none';checkEvents()},500)}})();
+  const sp=document.getElementById('splash');sp.onclick=()=>{sp.classList.add('out');setTimeout(()=>{sp.style.display='none';if(db.get('proDone',false))checkEvents();else{const p=db.get('proPos',null);advStart(p?p.day:0)}},500)}})();
 renderAll();loadWeather();setInterval(renderHome,60000);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

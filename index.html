@@ -32,12 +32,18 @@
       <div class="row"><div class="lab">今の衣装</div><div id="outfitTxt">いつものゴスロリ</div></div>
       <div class="row"><div class="lab">みあの生活費</div><div id="lifeMoney">¥0</div></div>
       <div class="row"><div class="lab">体重</div><div id="lastWeight">—</div></div>
+      <div class="row" id="loveRow"><div class="lab">親密度</div><div class="lovebar" id="loveBar"></div></div>
     </div>
     <div class="card flush">
       <div class="stage" id="roomStage" style="aspect-ratio:534/361"></div>
       <div class="under">
         <button class="namebtn" onclick="openChat()">みあ</button>
         <button class="chip" onclick="openWardrobe()">お着替え</button>
+      </div>
+      <div class="under" style="padding-top:0">
+        <button class="chip" id="gOut" onclick="greet('out')">いってきます</button>
+        <button class="chip" id="gHome" onclick="greet('home')">ただいま</button>
+        <button class="chip" id="gNight" onclick="greet('night')">おやすみ</button>
       </div>
     </div>
     <div class="card msg">
@@ -94,11 +100,15 @@
   </div></div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="adv"><div id="advImg"></div><div id="advBox" onclick="advTap()"><div id="advSe"></div><div id="advName"></div><div id="advTxt"></div><div id="advOpts"></div><div id="advNext">▼</div></div>
+<div id="advTop"><button onclick="event.stopPropagation();advShowLog()">ログ</button></div>
+<div id="advCard" onclick="advTap()"></div><div id="advLog" onclick="this.classList.remove('on')"></div></div>
 <div id="splash"><div class="logo">Another room<small>みあの部屋</small></div><div class="win"><div class="stage" id="spStage" style="aspect-ratio:534/361"></div></div><div class="tap" id="spTap">タップしてはいる</div></div>
 <div id="ev" onclick="evNext()"><div class="box"><div class="stage" id="evStage" style="aspect-ratio:534/361"></div><div class="who">みあ</div><div class="txt" id="evTxt"></div><span class="nx">▼ タップ</span></div></div>
 <audio id="audio"></audio>
 
 <script src="assets.js"></script>
+<script src="story.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
