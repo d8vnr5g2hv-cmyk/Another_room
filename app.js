@@ -408,7 +408,7 @@ function checkEvents(){const last=db.get('lastSeen',0);const gap=last?Date.now()
     const w=wx?`今日は${wx.n}で、${wx.hi}℃くらいだったね。`:'';
     evQ=[['mia_a_happy_heart','おかえり、ようへい。……まってた。ちょっとだけ'],['mia_smile',`${w}${td.length?`あしたは「${td[0].text}」があるよ。わすれないでね`:'今日もはたらいてきて、えらい。……おつかれさま'}`]];
     chatLog('おかえり。……今日もおつかれさま');evNext()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('splash').classList.contains('out')){renderAll();checkEvents()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('splash').classList.contains('out')&&db.get('proDone',false)&&!document.getElementById('adv').classList.contains('on')){renderAll();checkEvents()}});
 
 /* ---------- 親密度 ---------- */
 const STAGE_N=['','他人','同居人','半片思い','好き','両思い'];
@@ -448,7 +448,7 @@ const ADV={day:0,frames:[],vars:{},outfit:'dress',spShow:false,bg:null,wait:null
 const SPR={dress:'mia_stand',pj:'mia_pj_0',sweat:'mia_sweat_0',apron:'mia_apron_0'};
 const SPOS={room:[300,338],kitchen:[300,292],wash:[250,300],bath:[267,560]};
 let snowT=null;
-function advStart(day,replay){ADV.replay=!!replay;ADV.day=day;ADV.vars=replay?{}:db.get('proVars',{});ADV.log=[];
+function advStart(day,replay){if(typeof STORY==='undefined'){toast('story.js が読みこめていません');return}ADV.replay=!!replay;ADV.day=day;ADV.vars=replay?{}:db.get('proVars',{});ADV.log=[];
   const sv=!replay&&db.get('proPos',null);const i=sv&&sv.day===day?sv.i:0;
   ADV.frames=[{ops:STORY[day],i}];ADV.outfit=day===0?'dress':'dress';ADV.bg=null;ADV.spShow=false;
   // 途中から再開するときは、直前の背景を復元
