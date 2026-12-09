@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FCFCFC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Another room">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="splash-1170x2532.png">
+<title>Another room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr">
+  <button class="rbtn" onclick="openMenu()">≡</button>
+  <button id="avatar" onclick="openProfile()"><img src="" data-img="mia_face"></button>
+  <button class="rbtn" onclick="openSettings()">•••</button>
+</header>
+
+<main id="main">
+  <!-- HOME -->
+  <section class="view on" id="v-home">
+    <div class="card">
+      <div class="ttl">みあ <small id="status">ごろごろ中</small></div>
+      <div class="date" id="dateline"></div>
+      <div class="row"><div class="lab">今日の天気</div><div id="weather">大阪市中央区　…</div></div>
+      <div class="row"><div class="lab">今の衣装</div><div id="outfitTxt">いつものゴスロリ</div></div>
+      <div class="row"><div class="lab">みあの生活費</div><div id="lifeMoney">¥0</div></div>
+      <div class="row"><div class="lab">体重</div><div id="lastWeight">—</div></div>
+    </div>
+    <div class="card flush">
+      <div class="stage" id="roomStage" style="aspect-ratio:534/361"></div>
+      <div class="under">
+        <button class="namebtn" onclick="openChat()">みあ</button>
+        <button class="chip" onclick="openWardrobe()">お着替え</button>
+      </div>
+    </div>
+    <div class="card msg">
+      <div class="who">みあ</div>
+      <div class="txt" id="hitokoto"></div>
+      <hr class="d">
+      <div class="sched"><b style="font-weight:normal">近日の予定</b><ul id="soon"></ul></div>
+    </div>
+  </section>
+
+  <!-- TOWN -->
+  <section class="view" id="v-town">
+    <div class="card flush"><div class="stage" id="mallStage" style="aspect-ratio:534/800"></div></div>
+    <div class="sec">お店をタップしてね</div>
+  </section>
+
+  <!-- DESK -->
+  <section class="view" id="v-desk">
+    <div class="card flush"><div class="stage" id="deskStage" style="aspect-ratio:534/800"></div></div>
+  </section>
+
+  <!-- BATH -->
+  <section class="view" id="v-bath">
+    <div class="card flush"><div class="stage" id="bathStage" style="aspect-ratio:534/800"></div></div>
+    <button class="bigbtn" onclick="leaveBath()">お風呂を出る</button>
+  </section>
+
+  <!-- KITCHEN -->
+  <section class="view" id="v-kitchen">
+    <div class="card flush"><div class="stage" id="kitchenStage" style="aspect-ratio:534/361"></div></div>
+    <div class="card">
+      <div class="ttl" style="margin-bottom:10px">レシピ本</div>
+      <ul class="list" id="recipeList"></ul>
+      <button class="btn" style="margin-top:12px;width:100%" onclick="recipeForm()">＋ レシピを書く</button>
+    </div>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-v="home" class="on"><span>🏠</span>ホーム</button>
+  <button data-v="town"><span>🛍️</span>街</button>
+  <button data-v="desk"><span>📖</span>机</button>
+  <button data-v="bath"><span>🛁</span>お風呂</button>
+  <button data-v="kitchen"><span>🍳</span>キッチン</button>
+</nav>
+
+<div id="shade" onclick="closeSheet()"></div>
+<div id="sheet"><div class="sh"><b id="shTitle"></b><button class="x" onclick="closeSheet()">とじる</button></div><div class="sb" id="shBody"></div></div>
+
+<div id="phone" onclick="if(event.target.id==='phone')closePhone()">
+  <div class="ph"><div class="ps">
+    <div class="pt"><button data-p="sns" class="on">ミアッター</button><button data-p="music">音楽</button><button data-p="photo">写真</button></div>
+    <div class="pb" id="phBody"></div>
+  </div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="splash"><div class="logo">Another room<small>みあの部屋</small></div><div class="win"><div class="stage" id="spStage" style="aspect-ratio:534/361"></div></div><div class="tap" id="spTap">タップしてはいる</div></div>
+<div id="ev" onclick="evNext()"><div class="box"><div class="stage" id="evStage" style="aspect-ratio:534/361"></div><div class="who">みあ</div><div class="txt" id="evTxt"></div><span class="nx">▼ タップ</span></div></div>
+<audio id="audio"></audio>
+
+<script src="assets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
